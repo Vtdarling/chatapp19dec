@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <script> const myNickname = "<%= myNickname %>"; </script>
+    <div id="notification-area"></div>
+
+    <nav class="navbar navbar-custom mb-4 py-3 sticky-top">
+        <div class="container d-flex justify-content-between align-items-center">
+            <span class="brand-text"><i class="bi bi-chat-heart-fill"></i> TeenConnect</span>
+            <div class="d-flex align-items-center">
+                <div class="avatar-small me-2" style="background: #333; font-size: 14px; width: 30px; height: 30px;">
+                    <%= myNickname.charAt(0).toUpperCase() %>
+                </div>
+                <span class="fw-bold text-dark"><%= myNickname %></span>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <ul class="nav nav-pills nav-fill mb-4 p-1 glass-card" style="border-radius: 50px;">
+            <li class="nav-item">
+                <button class="nav-link active" id="explore-tab" data-bs-toggle="tab" data-bs-target="#explore">
+                    <i class="bi bi-compass"></i> Explore
+                </button>
+            </li>
+            <li class="nav-item position-relative">
+                <button class="nav-link" id="received-tab" data-bs-toggle="tab" data-bs-target="#received">
+                    <i class="bi bi-heart-fill text-danger"></i> Liked You 
+                    <span id="received-badge" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger d-none" style="border: 2px solid white;">0</span>
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" id="sent-tab" data-bs-toggle="tab" data-bs-target="#sent">
+                    <i class="bi bi-send"></i> Sent
+                </button>
+            </li>
+            <li class="nav-item position-relative">
+                <button class="nav-link" id="matches-tab" data-bs-toggle="tab" data-bs-target="#matches">
+                    <i class="bi bi-chat-dots-fill text-primary"></i> Chat
+                    <span id="match-badge" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-primary d-none" style="border: 2px solid white;">!</span>
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content pb-5">
+            
+            <div class="tab-pane fade show active" id="explore">
+                <div class="row g-4" id="explore-container">
+                    <% if(usersToSwipe.length === 0) { %>
+                        <div class="col-12 text-center text-muted mt-5 empty-msg">
+                            <i class="bi bi-emoji-smile fs-1"></i>
+                            <h4 class="mt-2">All caught up!</h4>
+                        </div>
+                    <% } else { %>
+                        <% usersToSwipe.forEach(function(user) { %>
+                            <div class="col-md-4 col-sm-6" id="card-<%= user.nickname %>">
+                                <div class="glass-card h-100 text-center p-4">
+                                    <div class="avatar-circle"><%= user.nickname.charAt(0).toUpperCase() %></div>
+                                    <h3 class="fw-bold mb-1"><%= user.nickname %></h3>
+                                    <p class="text-muted small mb-4">New here</p>
+                                    <div class="d-flex justify-content-center gap-2">
+                                        <button class="btn btn-pass w-50 py-2" onclick="removeCard('<%= user.nickname %>')"><i class="bi bi-x-lg"></i></button>
+                                        <button class="btn btn-grad-primary w-50 py-2" onclick="likeUser('<%= user.nickname %>')"><i class="bi bi-heart-fill"></i></button>
+                                    </div>
+                                </div>
+                            </div>
+                        <% }); %>
+                    <% } %>
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="received">
+                <div class="list-group" id="received-list" style="border-radius: 20px;">
+                    <% if(receivedLikes.length === 0) { %>
+                        <div class="text-center mt-5 text-muted empty-msg">
+                            <i class="bi bi-heartbreak fs-1 opacity-50"></i>
+                            <p>No likes yet. Be patient!</p>
+                        </div>
+                    <% } else { %>
+                        <% receivedLikes.forEach(function(user) { %>
+                            <div class="list-item-custom d-flex justify-content-between align-items-center p-3">
+                                <div class="d-flex align-items-center">
+                                    <div class="avatar-small bg-danger"><%= user.nickname.charAt(0).toUpperCase() %></div>
+                                    <span class="fw-bold fs-5"><%= user.nickname %></span>
+                                </div>
+                                <button class="btn btn-grad-danger btn-sm px-3" onclick="likeUser('<%= user.nickname %>')">Like Back</button>
+                            </div>
+                        <% }); %>
+                    <% } %>
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="sent">
+                <div class="list-group" id="sent-list">
+                    <% if(sentLikes.length === 0) { %>
+                        <div class="text-center mt-5 text-muted empty-msg"><p>Go explore and like someone!</p></div>
+                    <% } else { %>
+                        <% sentLikes.forEach(function(user) { %>
+                            <div class="list-item-custom d-flex justify-content-between align-items-center p-3">
+                                <div class="d-flex align-items-center">
+                                    <div class="avatar-small" style="background: #a29bfe;"><%= user.nickname.charAt(0).toUpperCase() %></div>
+                                    <span class="fw-bold fs-5"><%= user.nickname %></span>
+                                </div>
+                                <span class="badge bg-light text-muted border rounded-pill">Pending</span>
+                            </div>
+                        <% }); %>
+                    <% } %>
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="matches">
+                <div class="list-group" id="matches-list">
+                    <% if(myMatches.length === 0) { %>
+                        <div class="text-center mt-5 text-muted empty-msg"><p>No matches yet.</p></div>
+                    <% } else { %>
+                        <% myMatches.forEach(function(matchName) { %>
+                            <button onclick="openChat('<%= matchName %>')" class="list-item-custom list-group-item-action d-flex justify-content-between align-items-center p-3 w-100 text-start">
+                                <div class="d-flex align-items-center">
+                                    <div class="avatar-small" style="background: #00b894;"><%= matchName.charAt(0).toUpperCase() %></div>
+                                    <span class="fw-bold fs-5"><%= matchName %></span>
+                                </div>
+                                <i class="bi bi-chat-dots-fill text-primary"></i>
+                            </button>
+                        <% }); %>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="chatModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content glass-card" style="background: white;">
+                <div class="modal-header chat-header p-3">
+                    <h5 class="modal-title fw-bold" id="chatModalLabel">Chat</h5>
+                    <button type="button" class="btn-close btn-close-white" onclick="closeChat()"></button>
+                </div>
+                <div class="modal-body chat-body" id="messages-area" style="height: 350px; overflow-y: auto; background: #fdfdfd;"></div>
+                <div class="modal-footer p-2 border-0">
+                    <div class="input-group">
+                        <input type="text" id="msg-input" class="form-control rounded-pill bg-light border-0 px-3" placeholder="Type a message..." autocomplete="off">
+                        <button class="btn btn-grad-primary ms-2 rounded-circle" style="width: 40px; height: 40px; padding: 0;" onclick="sendMessage()">
+                            <i class="bi bi-send-fill"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/client.js"></script>
+</body>
+</html>
